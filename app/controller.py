@@ -82,6 +82,13 @@ class Controller:
 
     def _load_engine(self):
         try:
+            from app.models import ensure_models
+            def progress(msg):
+                self.engine_message = msg
+                self.push_status()
+            ensure_models(progress)
+            self.engine_message = "Lippenlese-Modell wird geladen …"
+            self.push_status()
             from app.vsr import LipReader
             self.reader = LipReader(self.settings["accuracy"])
             if self.settings["personal_model_enabled"]:

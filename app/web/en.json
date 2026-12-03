@@ -234,6 +234,7 @@
   "Konnte das Modell nicht laden: {e}": "Couldn’t load the model: {e}",
   "Lippenlese-Modell wird geladen …": "Loading lip-reading model …",
   "Wärmt auf …": "Warming up …",
+  "Lade Modell herunter ({p} %) …": "Downloading model ({p} %) …",
   "Modell konnte nicht geladen werden: {e}": "The model couldn’t be loaded: {e}",
   "Bereit – Tastenkürzel braucht noch eine Berechtigung": "Ready – the shortcut still needs a permission",
   "Das Modell lädt noch – einen Moment …": "The model is still loading – one moment …",

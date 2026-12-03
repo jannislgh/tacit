@@ -33,6 +33,20 @@ int main(int argc, char **argv) {
     }
     char root[PATH_MAX];
     strncpy(root, exe, sizeof(root));
+#ifdef TACIT_STANDALONE
+    /* Release-App: Python und Code liegen im Bundle unter Contents/Resources */
+    up(root, 2);  /* .../Tacit.app/Contents/MacOS/Tacit -> .../Tacit.app/Contents */
+    char home[PATH_MAX], venv_python[PATH_MAX];
+    snprintf(home, sizeof(home), "%s/Resources/python", root);
+    snprintf(venv_python, sizeof(venv_python), "%s/bin/python3", home);
+    strncat(root, "/Resources/tacit", sizeof(root) - strlen(root) - 1);
+    if (chdir(root) != 0) {
+        fprintf(stderr, "Tacit: Programmordner %s nicht gefunden\n", root);
+        return 1;
+    }
+    setenv("TACIT_BUNDLE", "1", 1);
+    setenv("TACIT_STANDALONE", "1", 1);
+#else
     up(root, 4);  /* .../Tacit.app/Contents/MacOS/Tacit -> Projektordner */
 
     char venv_python[PATH_MAX];
@@ -42,10 +56,16 @@ int main(int argc, char **argv) {
         return 1;
     }
     setenv("TACIT_BUNDLE", "1", 1);
+#endif
 
     PyStatus status;
     PyConfig config;
     PyConfig_InitPythonConfig(&config);
+#ifdef TACIT_STANDALONE
+    status = PyConfig_SetBytesString(&config, &config.home, home);
+    if (PyStatus_Exception(status)) goto fail;
+    config.write_bytecode = 0;  /* signiertes Bundle nicht veraendern */
+#endif
     /* Als waere .venv/bin/python gestartet worden: so findet Python die virtuelle Umgebung */
     status = PyConfig_SetBytesString(&config, &config.program_name, venv_python);
     if (PyStatus_Exception(status)) goto fail;

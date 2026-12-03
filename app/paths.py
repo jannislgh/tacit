@@ -14,6 +14,11 @@ ADAPTER = SUPPORT / "persoenliches_modell.pt"
 SETTINGS = SUPPORT / "einstellungen.json"
 HISTORY = SUPPORT / "verlauf.json"
 
+# Eigenstaendige Release-App (Python steckt im Bundle): Modelle liegen dann in Application Support
+# und werden beim ersten Start geladen. Im Projektordner bleiben sie unter benchmarks/.
+STANDALONE = os.environ.get("TACIT_STANDALONE") == "1"
+MODELS = SUPPORT if STANDALONE else ROOT
+
 for p in (SUPPORT, CALIBRATION):
     p.mkdir(parents=True, exist_ok=True)
 

@@ -100,7 +100,7 @@ Camera ─► face & mouth detection ─► lip-reading model ─► AI correcti
 
 ### Models used
 
-The model weights are **not included in this repository**. `start.sh` downloads them on first launch:
+The model weights are **not included in this repository or the app**. `start.sh`, or the release app on its first launch, downloads them:
 
 | Model | Purpose | Size | Source |
 |---|---|---|---|
@@ -110,7 +110,21 @@ The model weights are **not included in this repository**. `start.sh` downloads 
 
 The AI correction model is only downloaded when you turn on AI correction in the app.
 
-## Setup
+## Download
+
+The easiest way to get Tacit is the prebuilt app:
+
+1. Download **`Tacit-macOS-arm64.zip`** from the [latest release](https://github.com/jannislgh/tacit/releases/latest) and unzip it.
+2. Move **Tacit.app** to your Applications folder.
+3. Open it. Tacit isn't notarized by Apple, so macOS blocks it the first time. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Alternatively, run:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Tacit.app
+   ```
+4. On first launch, Tacit downloads the lip-reading model (~1 GB) to `~/Library/Application Support/Tacit/`. After that it works offline.
+
+The app bundles its own Python runtime and all dependencies, so you don't need to install anything else. It needs a Mac with Apple Silicon running macOS 13 or newer.
+
+## Build from source
 
 ### Requirements
 
@@ -137,6 +151,16 @@ On first launch, `start.sh` does the following:
 5. Launches the app. A short onboarding walks you through permissions, a camera check, speaking tips and a first practice sentence.
 
 The first run takes a few minutes. After that, Tacit lives in the **menu bar**, and you can open it again by double-clicking `Tacit.app`.
+
+### Building the release app
+
+To build a self-contained `Tacit.app`, like the one in the releases, run:
+
+```bash
+app/launcher/build_release.sh
+```
+
+This copies a standalone Python runtime (via `uv`) and all packages into the bundle, compiles the native launcher, signs the app ad hoc and writes `dist/Tacit-macOS-arm64.zip`. The model weights are not bundled. The app downloads them on first launch ([`app/models.py`](app/models.py)).
 
 ### Permissions
 
@@ -181,7 +205,8 @@ app/                  The Tacit app
 ├── server.py         Local web server for the UI and camera preview (127.0.0.1 only)
 ├── settings.py       Settings and history storage
 ├── i18n.py           German / English strings
-├── launcher/         Native C launcher and build script for Tacit.app
+├── models.py         First-launch model download (release app)
+├── launcher/         Native C launcher and build scripts (dev app and release app)
 └── web/              The UI (HTML, CSS, JS, translations, icon)
 pipelines/, espnet/   Auto-AVSR model code (from Chaplin)
 configs/              Model configuration

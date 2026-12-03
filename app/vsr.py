@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from app.i18n import tr
-from app.paths import ADAPTER, CONFIG
+from app.paths import ADAPTER, CONFIG, MODELS
 from pipelines.model import AVSR
 from pipelines.detectors.mediapipe.video_process import VideoProcess
 from espnet.nets.pytorch_backend.transformer.add_sos_eos import add_sos_eos
@@ -47,7 +47,7 @@ class LipReader:
     def __init__(self, accuracy="balanced", device="cpu"):
         cfg = ConfigParser()
         cfg.read(CONFIG)
-        g = lambda s, k: cfg.get(s, k)
+        g = lambda s, k: str(MODELS / cfg.get(s, k))  # Modellpfade relativ zum Modellordner
         self.device = torch.device(device)
         self.avsr = AVSR(
             "video", g("model", "model_path"), g("model", "model_conf"),
